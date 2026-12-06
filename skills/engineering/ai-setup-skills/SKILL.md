@@ -12,7 +12,8 @@ Setup owns these repository outputs:
 
 - `docs/agents/issue-tracker.md`
 - `docs/agents/triage-labels.md` when this process includes triage labels
-- `docs/agents/ticket-lifecycle.md` when the tracker is Beads, Obsidian, or Workplan
+- `docs/agents/ticket-lifecycle.md` when the tracker is Beads, Sofa, Obsidian, or Workplan
+- `.sofa/config.yaml` when the tracker is Sofa
 - one root-level `## Agent skills` section in `AGENTS.md` or `CLAUDE.md`
 
 It does not own domain documentation. Leave `GLOSSARY.md`, `GLOSSARY-MAP.md`, ADRs, `docs/agents/domain.md`, and every instruction outside the `## Agent skills` section unchanged.
@@ -29,17 +30,19 @@ Resolve the repository root with `git rev-parse --show-toplevel`, then resolve t
 - `docs/agents/issue-tracker.md` and `docs/agents/triage-labels.md`;
 - `.scratch/`;
 - `.beads/` and `$BEADS_DIR`;
+- `.sofa/` and `.sofa/config.yaml`, and `sofa workspace list` when `sofa` is installed;
 - whether the `triage` skill is installed.
 
 Do not inspect or infer a domain-document layout. Finish this step with the canonical repository path, the current tracker if one is configured, the instruction file to update, and whether triage setup applies.
 
 ### 2. Choose the tracker
 
-Summarize what exists and what setup would replace. Ask one section at a time, with the recommended answer first. An existing configured tracker is the rerun recommendation. Otherwise recommend Beads when `.beads/` exists or `BEADS_DIR` is set, else GitHub for a GitHub remote and GitLab for a GitLab remote. Offer:
+Summarize what exists and what setup would replace. Ask one section at a time, with the recommended answer first. An existing configured tracker is the rerun recommendation. Otherwise recommend Beads when `.beads/` exists or `BEADS_DIR` is set, else Sofa when `.sofa/` exists, else GitHub for a GitHub remote and GitLab for a GitLab remote. Offer:
 
 - **GitHub**: GitHub Issues through `gh`;
 - **GitLab**: GitLab Issues through `glab`;
 - **Beads**: the Beads workspace at `$BEADS_DIR` or the repo's `.beads/`, through `bd`, with `<project-name>` set to the basename of the repository root, or of the current directory when it is not in a git repo, never the Beads workspace name, and `<project-repo>` set to the canonical repository path from step 1, or the current directory's absolute path when it is not in a git repo;
+- **Sofa**: a Sofa workspace through `sofa`, with `<workspace-slug>` set to the slug the user gives in the Sofa workspace question below, and `<project-name>` and `<project-repo>` set as for Beads;
 - **Local markdown**: files under `.scratch/<feature>/`;
 - **Obsidian**: files under `$OBSIDIAN_AI_VAULT/engineering/<project>/workplans/<feature>/`;
 - **Workplan**: the local tracker through `wp --json` and its Workplan skills;
@@ -49,7 +52,21 @@ For GitHub and GitLab, keep the template's request-surface flag off without aski
 
 Workplan always uses the five canonical label slugs: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, and `wontfix`. Do not ask for overrides.
 
-Beads skips label setup, because its status holds the triage role. For every other tracker, skip label setup when `triage` is not installed. When it is installed, ask exactly:
+For Sofa, settle the workspace before anything else, one step at a time:
+
+1. Ask, and wait for the answer:
+
+   > Which Sofa workspace should this repo use?
+
+   Offer the slugs from `sofa workspace list`, the second column of each line, with the `workspace` value of an existing `.sofa/config.yaml` first and recommended. A slug is lowercase kebab case with at least one letter, such as `day-job`. When the answer is a name, such as `Day Job`, convert it to kebab case and use that as `<workspace-slug>`.
+2. Check it with `sofa workspace show <workspace-slug>`. Exit 0 means it exists: go on. Exit 3 means it does not exist. Any other exit is a preflight failure: stop and tell the user its message.
+3. When it does not exist, ask exactly, and wait for the answer:
+
+   > The Sofa workspace `<workspace-slug>` does not exist. Do you want me to create it?
+
+   On yes, run `sofa workspace create "<name>"`, where `<name>` is the name the user gave, or `<workspace-slug>` when they gave only a slug. This explicit yes is the approval for this one mutation. Then run step 2 again; it must exit 0 and show `<workspace-slug>` as the slug. When `create` exits 13, another workspace already has that slug: tell the user and go back to step 1. On no, go back to step 1, or stop setup when the user wants to.
+
+Beads and Sofa skip label setup, because their status holds the triage role. For every other tracker, skip label setup when `triage` is not installed. When it is installed, ask exactly:
 
 > Do you want to keep the default triage labels? (recommended: **yes**)
 
@@ -64,7 +81,8 @@ Show the exact proposed contents of:
 - the complete `## Agent skills` section;
 - `docs/agents/issue-tracker.md`;
 - `docs/agents/triage-labels.md` when label setup applies;
-- `docs/agents/ticket-lifecycle.md` when the tracker is Beads, Obsidian, or Workplan;
+- `docs/agents/ticket-lifecycle.md` when the tracker is Beads, Sofa, Obsidian, or Workplan;
+- `.sofa/config.yaml` when the tracker is Sofa;
 - the Beads `status.custom` value, or the labels to create on GitHub or GitLab.
 
 The section has this shape, with only the applicable subsections:
@@ -85,7 +103,7 @@ The section has this shape, with only the applicable subsections:
 Implementation tickets move through five canonical states. See `docs/agents/ticket-lifecycle.md`.
 ```
 
-For Workplan, name `ai-workplan` in the tracker summary. Let the user edit the draft. Make no tracker or repository mutation before the user approves the exact text.
+For Workplan, name `ai-workplan` in the tracker summary. Let the user edit the draft. Make no tracker or repository mutation before the user approves the exact text. The one exception is a Sofa workspace the user agreed to create in step 2.
 
 ### 4. Configure the selected tracker
 
@@ -95,15 +113,18 @@ For GitHub and GitLab with label setup, create each configured label the tracker
 
 For Beads, register the lifecycle status. Read `bd config get status.custom`, add `needs_human:frozen` if it is absent, keep every existing entry, and write the result with `bd config set status.custom "<comma-separated list>"`. Done when `bd statuses` lists `needs_human`.
 
+For Sofa, the workspace already exists from step 2. Done when `sofa workspace show <workspace-slug>` still prints it; on exit 3, stop and tell the user. Tell the user that every machine needs an actor (`SOFA_ACTOR` or `client.actor`).
+
 Every other choice makes no tracker mutation.
 
 ### 5. Write only owned instructions
 
-Recreate `docs/agents/issue-tracker.md` from the selected adapter template. Recreate `docs/agents/triage-labels.md` when label setup applies, and `docs/agents/ticket-lifecycle.md` when the tracker is Beads, Obsidian, or Workplan. Use these seeds:
+Recreate `docs/agents/issue-tracker.md` from the selected adapter template. For Sofa, also create `.sofa/` when it is absent and write `.sofa/config.yaml` with the line `workspace: <workspace-slug>`. When the file exists, replace only its `workspace` line, or add the line when it has none, and keep every other byte. Done when `sofa workspace show <workspace-slug>` run from the repo prints the workspace and `sofa ticket list --status in_progress` exits 0 without `--workspace`. Leave the file for the user to commit; `config` is a reserved name in `.sofa/`, never a factory. Recreate `docs/agents/triage-labels.md` when label setup applies, and `docs/agents/ticket-lifecycle.md` when the tracker is Beads, Sofa, Obsidian, or Workplan. Use these seeds:
 
 - [issue-tracker-github.md](./issue-tracker-github.md)
 - [issue-tracker-gitlab.md](./issue-tracker-gitlab.md)
 - [issue-tracker-beads.md](./issue-tracker-beads.md)
+- [issue-tracker-sofa.md](./issue-tracker-sofa.md)
 - [issue-tracker-local.md](./issue-tracker-local.md)
 - [issue-tracker-obsidian.md](./issue-tracker-obsidian.md)
 - [issue-tracker-workplan.md](./issue-tracker-workplan.md)

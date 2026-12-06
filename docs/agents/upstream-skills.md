@@ -36,8 +36,8 @@ The skill relies on the `tdd` skill being installed.
 ### `ai-to-tickets`
 
 - `description`: "small, focused tickets" instead of "a set of tracer-bullet tickets".
-- Step 4 shows a **Project** line per ticket and asks whether each ticket has the right project, both marked Beads only.
-- Step 5 has an **Obsidian** and a **Beads** publish entry before the real-tracker entry.
+- Step 4 shows a **Project** line per ticket and asks whether each ticket has the right project, both marked Beads and Sofa only.
+- Step 5 has **Obsidian**, **Beads**, and **Sofa** publish entries before the real-tracker entry.
 
 ### `ai-to-spec`
 
@@ -46,8 +46,8 @@ Only the shared deltas.
 ### `ai-setup-skills`
 
 - Domain docs stay out: upstream's Section C and the `CONTEXT.md` migration are dropped, because `domain-modeling` owns `GLOSSARY.md`, ADRs, and `docs/agents/domain.md`.
-- Extra trackers: Obsidian, Workplan, and Beads, with their templates.
-- `ticket-lifecycle.md` for Beads, Obsidian, and Workplan, and the `needs_human` Beads status that setup registers.
-- Beads skips triage label setup: its status holds the state, and its labels name only an issue's kind.
+- Extra trackers: Obsidian, Workplan, Beads, and Sofa, with their templates.
+- `ticket-lifecycle.md` for Beads, Sofa, Obsidian, and Workplan, and the `needs_human` Beads status that setup registers.
+- Beads and Sofa skip triage label setup: their status holds the state, and their labels name only a ticket's kind and project.
 - The approval gate: setup shows the exact text and changes nothing before the user approves.
 - The GitHub template's fork check omits the upstream repo name.

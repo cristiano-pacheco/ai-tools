@@ -38,7 +38,12 @@ Every move starts from the exact state in the From column. When the ticket is in
 
 ## Comments
 
-The resolution comment is the full report you give the person at the end of the session, word for word, posted before the ticket closes, not a summary of it. It opens with what was delivered and the commit SHA, then gives one bullet per fact the person should know: a criterion met differently than written, work left out and why, checks run and their results, review findings fixed, and the state you left behind (such as which environment a config points at). It ends with the closing line, `<ticket> resolved <sha>`.
+The resolution comment is the full report you give the person at the end of the session, word for word, posted before the ticket closes, not a summary of it. It opens with what was delivered and the commit SHA, then gives one bullet per fact the person should know: a criterion met differently than written, work left out and why, checks run and their results, review findings fixed, and the state you left behind (such as which environment a config points at). Two sections follow, because these comments feed changes to the coding standards, the lint rules, and the process:
+
+- **What didn't go well**: friction, failed attempts and rework, lint rules you fought (name the linter and the rule), slow or flaky tests, tooling problems, and gaps or ambiguities in the spec or ticket that you had to guess around. Write "nothing notable" only when that is true.
+- **Proposals**: concrete changes that would have prevented that friction, each tied to a finding above: a coding-standards rule, a lint setting, a Makefile or script check, or guidance for writing specs and tickets.
+
+It ends with the closing line, `<ticket> resolved <sha>`.
 
 The failure comment records only what went wrong, one fact per line:
 

@@ -105,7 +105,7 @@ A `blocked` ticket keeps its dependents blocked. An `--if-status` or `--if-assig
 - **Claim**: `sofa ticket claim <id>` sets `in_progress` with you as assignee, and exits 13 when the ticket is not ready or someone else won it. Exit 0 confirms the claim.
 - **Resolve**: post the resolution comment with **Comment on a ticket**, then `sofa ticket close <id> --resolution resolved --reason "resolved: <commit-sha>" --if-status in_progress`. The printed line must show `closed`. Closing unblocks the dependents.
 - **Needs a person**: post the failure comment with **Comment on a ticket**, then `sofa ticket update <id> --status blocked --assignee "" --if-status in_progress` and `sofa ticket label add <id> needs-human`.
-- **Person clears**: `sofa ticket update <id> --status open --if-status blocked`, then `sofa ticket label rm <id> needs-human`.
+- **Person clears**: `sofa ticket update <id> --status open --assignee "" --if-status blocked`, then `sofa ticket label rm <id> needs-human`. A workflow allowed an automated rework (`ticket-lifecycle.md`) runs it too.
 - **Release an abandoned claim**: `sofa ticket update <id> --status open --assignee "" --if-status in_progress`
 - **Wontfix**:
   1. Run **List dependents**. Closing this ticket would unblock them, so each dependent must already be `wontfix`, or lose its edge through `sofa ticket unblock <dependent-id> --by <id>`.

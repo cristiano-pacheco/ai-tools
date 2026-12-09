@@ -34,7 +34,7 @@ Hold the claim until you move the ticket to `resolved` or `needs-human`.
 | `claimed` | `ready-for-agent` | person | The holder ended without moving the ticket. Release the claim and keep the branch. |
 | `ready-for-agent`, `needs-human` | `wontfix` | person | Every dependent is `wontfix` first, or its blocking edge to this ticket is removed on purpose. |
 
-Every move starts from the exact state in the From column. When the ticket is in any other state, report it and leave it unchanged. Only a person sets `wontfix` or clears `needs-human`.
+Every move starts from the exact state in the From column. When the ticket is in any other state, report it and leave it unchanged. Only a person sets `wontfix` or clears `needs-human`. The one exception is an automated rework: a workflow may clear `needs-human` itself when its own doc names the rejection it clears and a limit that holds across sessions, such as one automatic rework per rejection.
 
 ## Comments
 

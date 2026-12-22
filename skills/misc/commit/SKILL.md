@@ -4,7 +4,7 @@ description: Commit staged changes using Conventional Commits.
 disable-model-invocation: true
 ---
 
-Commit the existing index without pausing for approval. Stage files only when explicitly asked. Never add a `Co-Authored-By` trailer.
+Commit the existing index without pausing for approval. Stage files only when explicitly asked. End the message with the commit attribution line given in the session instructions (it comes from the profile's `attribution.commit` setting). When none is given, add no `Co-Authored-By` trailer.
 
 ## Workflow
 
